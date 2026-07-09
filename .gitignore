@@ -1,5 +1,6 @@
 node_modules
 dist
+HANDOFF.md
 tsconfig.tsbuildinfo
 .env
 *.local
