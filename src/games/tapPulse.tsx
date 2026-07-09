@@ -4,7 +4,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { GameComponentProps, GameDefinition } from "../engine/types";
-import { tierLerp } from "./util";
+import { coarsePointer, tierLerp } from "./util";
 
 type Side = "center" | "left" | "right";
 
@@ -131,15 +131,23 @@ function TapPulse({ api }: GameComponentProps) {
     <div className="game-center">
       <p className="stage-hint">
         {tier >= 7
-          ? "Click green pulses fast - never click red"
+          ? (coarsePointer
+              ? "Tap green pulses fast - never tap red"
+              : "Click green pulses fast - never click red")
           : tier >= 4
-            ? "Click the pulse (or arrow keys) - left or right"
-            : "Click (or SPACE) the instant the pulse appears"}
+            ? (coarsePointer
+                ? "Tap the pulse - left or right"
+                : "Click the pulse (or arrow keys) - left or right")
+            : (coarsePointer
+                ? "Tap the instant the pulse appears"
+                : "Click (or SPACE) the instant the pulse appears")}
       </p>
       <div
         className="pulse-stage"
-        onClick={() => {
-          // A stage click during the wait phase is a jump-start.
+        // pointerdown, not click: reaction games should score the press,
+        // and on touch it avoids the press-to-release lag.
+        onPointerDown={() => {
+          // A stage press during the wait phase is a jump-start.
           if (phaseRef.current === "wait") respond(null);
         }}
       >
@@ -150,7 +158,7 @@ function TapPulse({ api }: GameComponentProps) {
               (trial.kind === "nogo" ? " pulse-nogo" : "") +
               " pulse-" + trial.side
             }
-            onClick={(e) => {
+            onPointerDown={(e) => {
               e.stopPropagation();
               respond(trial.side);
             }}
@@ -169,11 +177,17 @@ export const tapPulse: GameDefinition = {
   name: "Tap Pulse",
   category: "speed",
   tagline: "Pure reflex: hit the pulse the instant it lands.",
-  howTo: [
-    "Wait for the pulse, then click it (or press SPACE) fast.",
-    "Higher tiers: pulses land left or right - arrow keys work too.",
-    "Top tiers: red pulses are traps. Let them fade.",
-  ],
+  howTo: coarsePointer
+    ? [
+        "Wait for the pulse, then tap it fast.",
+        "Higher tiers: pulses land left or right - tap the pulse itself.",
+        "Top tiers: red pulses are traps. Let them fade.",
+      ]
+    : [
+        "Wait for the pulse, then click it (or press SPACE) fast.",
+        "Higher tiers: pulses land left or right - arrow keys work too.",
+        "Top tiers: red pulses are traps. Let them fade.",
+      ],
   durationMs: 45000,
   refScore: 380,
   component: TapPulse,

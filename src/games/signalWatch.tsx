@@ -5,7 +5,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { GameComponentProps, GameDefinition } from "../engine/types";
-import { tierLerp } from "./util";
+import { coarsePointer, tierLerp } from "./util";
 
 interface Stimulus {
   shape: "diamond" | "circle" | "square";
@@ -115,7 +115,7 @@ function SignalWatch({ api }: GameComponentProps) {
   return (
     <div className="game-center">
       <p className="stage-hint">
-        Press SPACE (or click) only for the{" "}
+        {coarsePointer ? "Tap the panel only for the " : "Press SPACE (or click) only for the "}
         <strong style={{ color: TARGET.color }}>teal diamond</strong>
       </p>
       <button
@@ -124,7 +124,7 @@ function SignalWatch({ api }: GameComponentProps) {
           (flash === "hit" ? " watch-hit" : "") +
           (flash === "bad" ? " watch-bad" : "")
         }
-        onClick={respond}
+        onPointerDown={respond}
       >
         {stim && (
           <span
@@ -149,7 +149,9 @@ export const signalWatch: GameDefinition = {
   tagline: "Respond to the rare signal, hold back on everything else.",
   howTo: [
     "Shapes flash one at a time in the center.",
-    "Press SPACE or click when the teal diamond appears.",
+    coarsePointer
+      ? "Tap the panel when the teal diamond appears."
+      : "Press SPACE or click when the teal diamond appears.",
     "Do nothing for decoys - reacting to them costs points.",
   ],
   durationMs: 45000,

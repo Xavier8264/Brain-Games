@@ -290,6 +290,10 @@ export function GameShell({ game, continueLabel, onDone, onQuit }: Props) {
                   className="name-input"
                   maxLength={12}
                   placeholder="AAA"
+                  autoCapitalize="characters"
+                  autoCorrect="off"
+                  spellCheck={false}
+                  enterKeyHint="done"
                   value={nameDraft}
                   onChange={(e) => setNameDraft(e.target.value)}
                   onKeyDown={(e) => {

@@ -1,5 +1,13 @@
 // Small random helpers shared by game modules.
 
+// True on touch-first devices (phones, tablets); games use it to swap
+// keyboard-centric copy for tap copy. Evaluated once at module load --
+// a hybrid laptop with a mouse attached reads false, which is fine.
+export const coarsePointer =
+  typeof window !== "undefined" &&
+  typeof window.matchMedia === "function" &&
+  window.matchMedia("(pointer: coarse)").matches;
+
 export function randInt(maxExclusive: number): number {
   return Math.floor(Math.random() * maxExclusive);
 }

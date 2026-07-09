@@ -136,13 +136,13 @@ function SwitchTrack({ api }: GameComponentProps) {
         />
       </div>
       <div className="sort-buckets">
-        <button className="btn btn-ghost sort-bucket" onClick={() => pick(0)}>
+        <button className="btn btn-ghost sort-bucket" onPointerDown={() => pick(0)}>
           <strong>{leftLabel}</strong>
-          <span className="muted">left arrow</span>
+          <span className="muted key-hint">left arrow</span>
         </button>
-        <button className="btn btn-ghost sort-bucket" onClick={() => pick(1)}>
+        <button className="btn btn-ghost sort-bucket" onPointerDown={() => pick(1)}>
           <strong>{rightLabel}</strong>
-          <span className="muted">right arrow</span>
+          <span className="muted key-hint">right arrow</span>
         </button>
       </div>
     </div>

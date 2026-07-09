@@ -4,7 +4,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { GameComponentProps, GameDefinition } from "../engine/types";
-import { choice, tierLerp } from "./util";
+import { choice, coarsePointer, tierLerp } from "./util";
 
 interface Bucket {
   label: string;
@@ -151,9 +151,13 @@ function SwiftSort({ api }: GameComponentProps) {
       </div>
       <div className="sort-buckets">
         {buckets.map((b, i) => (
-          <button key={b.label} className="btn btn-ghost sort-bucket" onClick={() => pick(i)}>
+          <button
+            key={b.label}
+            className="btn btn-ghost sort-bucket"
+            onPointerDown={() => pick(i)}
+          >
             <strong>{b.label}</strong>
-            <span className="muted">{keyHint[b.key]} arrow</span>
+            <span className="muted key-hint">{keyHint[b.key]} arrow</span>
           </button>
         ))}
       </div>
@@ -168,7 +172,9 @@ export const swiftSort: GameDefinition = {
   tagline: "Categorize a stream of characters against a shrinking clock.",
   howTo: [
     "A character appears with a countdown bar.",
-    "Click the right bucket (or use arrow keys) before it expires.",
+    coarsePointer
+      ? "Tap the right bucket before it expires."
+      : "Click the right bucket (or use arrow keys) before it expires.",
     "Tiers add a third bucket and trickier rules like even vs odd.",
   ],
   durationMs: 60000,

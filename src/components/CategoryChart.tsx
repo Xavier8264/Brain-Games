@@ -1,6 +1,7 @@
 // Category score history as a hand-rolled SVG multi-series line chart.
 // Marks: 2px lines with round joins, 8px end markers with a 2px surface
-// ring, hairline gridlines, legend below, crosshair + tooltip on hover.
+// ring, hairline gridlines, legend below, crosshair + tooltip on hover
+// (mouse) or tap/drag scrub (touch).
 
 import { useRef, useState } from "react";
 import type { HistoryPoint } from "../engine/scoring";
@@ -46,7 +47,7 @@ export function CategoryChart({ points }: Props) {
     .map((p, i) => ({ day: p.day, i }))
     .filter(({ i }) => i % step === 0 || i === n - 1);
 
-  function onMove(e: React.MouseEvent<SVGSVGElement>) {
+  function onMove(e: React.PointerEvent<SVGSVGElement>) {
     const rect = e.currentTarget.getBoundingClientRect();
     const px = ((e.clientX - rect.left) / rect.width) * W;
     const raw = n === 1 ? 0 : Math.round(((px - M.left) / PW) * (n - 1));
@@ -60,8 +61,13 @@ export function CategoryChart({ points }: Props) {
       <svg
         viewBox={`0 0 ${W} ${H}`}
         className="chart-svg"
-        onMouseMove={onMove}
-        onMouseLeave={() => setHover(null)}
+        onPointerMove={onMove}
+        onPointerDown={onMove}
+        onPointerLeave={(e) => {
+          // On touch the pointer "leaves" the moment the finger lifts;
+          // keep the tooltip up so a tap actually shows something.
+          if (e.pointerType === "mouse") setHover(null);
+        }}
         role="img"
         aria-label="Category scores over time"
       >

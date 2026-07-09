@@ -4,7 +4,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { GameComponentProps, GameDefinition } from "../engine/types";
-import { choice, randInt, tierLerp } from "./util";
+import { choice, coarsePointer, randInt, tierLerp } from "./util";
 
 const SHAPES = ["circle", "square", "triangle", "diamond"] as const;
 const COLORS = [
@@ -109,7 +109,8 @@ function FocusSweep({ api }: GameComponentProps) {
   return (
     <div className="game-center">
       <p className="stage-hint">
-        Click only the <strong style={{ color: COLORS[0].value }}>amber triangles</strong>
+        {coarsePointer ? "Tap" : "Click"} only the{" "}
+        <strong style={{ color: COLORS[0].value }}>amber triangles</strong>
       </p>
       <div className="sweep-field">
         {items.map((item) => (
@@ -129,7 +130,7 @@ function FocusSweep({ api }: GameComponentProps) {
                     background: COLORS[item.colorIdx].value,
                   }
             }
-            onClick={() => clickItem(item)}
+            onPointerDown={() => clickItem(item)}
             aria-label={COLORS[item.colorIdx].name + " " + item.shape}
           />
         ))}
@@ -145,7 +146,8 @@ export const focusSweep: GameDefinition = {
   tagline: "Shapes flash across the field - pick out only the true targets.",
   howTo: [
     "Shapes appear briefly all over the field.",
-    "Click amber triangles only - everything else is a decoy.",
+    (coarsePointer ? "Tap" : "Click") +
+      " amber triangles only - everything else is a decoy.",
     "Letting a target slip away counts against you.",
   ],
   durationMs: 45000,

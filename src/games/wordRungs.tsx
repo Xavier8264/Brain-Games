@@ -196,6 +196,10 @@ function WordRungs({ api }: GameComponentProps) {
           className="name-input"
           maxLength={4}
           placeholder="????"
+          autoCapitalize="off"
+          autoCorrect="off"
+          spellCheck={false}
+          enterKeyHint="go"
           value={draft}
           onChange={(e) => setDraft(e.target.value.replace(/[^a-zA-Z]/g, ""))}
           onKeyDown={(e) => {

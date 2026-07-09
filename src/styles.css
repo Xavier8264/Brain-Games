@@ -16,6 +16,14 @@
 
 * {
   box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html {
+  /* manipulation kills the double-tap-to-zoom delay/jump during rapid
+     game taps on mobile; pinch zoom and scrolling still work. */
+  touch-action: manipulation;
+  -webkit-text-size-adjust: 100%;
 }
 
 body {
@@ -24,6 +32,8 @@ body {
   color: var(--ink);
   font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
   line-height: 1.45;
+  /* No pull-to-refresh mid-game on mobile Chrome. */
+  overscroll-behavior-y: contain;
 }
 
 #root {
@@ -65,18 +75,21 @@ h1, h2, h3 {
   color: #fff;
 }
 
-.btn-primary:hover {
-  opacity: 0.88;
-}
-
 .btn-ghost {
   background: transparent;
   color: var(--ink);
   border-color: var(--line);
 }
 
-.btn-ghost:hover {
-  background: #00000008;
+/* Hover-only styles; on touch devices they would stick after a tap. */
+@media (hover: hover) {
+  .btn-primary:hover {
+    opacity: 0.88;
+  }
+
+  .btn-ghost:hover {
+    background: #00000008;
+  }
 }
 
 .btn-danger-ghost {
@@ -454,6 +467,21 @@ h1, h2, h3 {
   flex-direction: column;
 }
 
+/* During play, long-presses must not select text or pop the iOS
+   magnifier/callout. Inputs opt back in. */
+.shell-stage,
+.shell-card {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.shell-stage input,
+.shell-card input {
+  -webkit-user-select: text;
+  user-select: text;
+}
+
 /* Results */
 
 .results {
@@ -491,6 +519,7 @@ h1, h2, h3 {
 
 .name-row {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
 }
 
@@ -541,7 +570,8 @@ h1, h2, h3 {
 .echo-grid {
   display: grid;
   gap: 8px;
-  width: min(360px, 80vw);
+  /* 100%, not vw: vw ignores the card padding and overflows on phones. */
+  width: min(360px, 100%);
 }
 
 .echo-cell {
@@ -571,7 +601,7 @@ h1, h2, h3 {
 .pair-grid {
   display: grid;
   gap: 8px;
-  width: min(420px, 85vw);
+  width: min(420px, 100%);
 }
 
 .pair-card {
@@ -625,7 +655,7 @@ h1, h2, h3 {
 
 .sweep-field {
   position: relative;
-  width: min(640px, 90vw);
+  width: min(640px, 100%);
   height: 340px;
   border: 1px solid var(--line);
   border-radius: 12px;
@@ -645,7 +675,7 @@ h1, h2, h3 {
 /* Signal Watch */
 
 .watch-stage {
-  width: min(320px, 80vw);
+  width: min(320px, 100%);
   height: 240px;
   border: 1px solid var(--line);
   border-radius: 14px;
@@ -681,7 +711,7 @@ h1, h2, h3 {
 
 .pulse-stage {
   position: relative;
-  width: min(560px, 90vw);
+  width: min(560px, 100%);
   height: 280px;
   border: 1px solid var(--line);
   border-radius: 14px;
@@ -754,7 +784,7 @@ h1, h2, h3 {
 }
 
 .sort-timer {
-  width: min(320px, 70vw);
+  width: min(320px, 100%);
   height: 6px;
   border-radius: 999px;
   background: var(--line);
@@ -776,6 +806,8 @@ h1, h2, h3 {
 
 .sort-buckets {
   display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
   gap: 12px;
 }
 
@@ -791,6 +823,8 @@ h1, h2, h3 {
 
 .rw-sequence {
   display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
   gap: 10px;
   align-items: center;
 }
@@ -823,6 +857,8 @@ h1, h2, h3 {
 
 .rw-options {
   display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
   gap: 10px;
 }
 
@@ -912,6 +948,8 @@ h1, h2, h3 {
 
 .spin-pair {
   display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
   gap: 28px;
 }
 
@@ -947,6 +985,8 @@ h1, h2, h3 {
   width: 100%;
   height: auto;
   display: block;
+  /* Horizontal drags scrub the tooltip; vertical swipes still scroll. */
+  touch-action: pan-y;
 }
 
 .chart-grid {
@@ -1044,4 +1084,136 @@ h1, h2, h3 {
 .summary-score strong {
   font-family: var(--mono);
   font-size: 1.1rem;
+}
+
+/* Touch devices: hide keyboard hints, fatten small tap targets. */
+
+@media (pointer: coarse) {
+  .key-hint {
+    display: none;
+  }
+
+  .sweep-item {
+    width: 40px;
+    height: 40px;
+  }
+
+  .sweep-item.fs-triangle {
+    border-left-width: 20px;
+    border-right-width: 20px;
+    border-bottom-width: 34px;
+  }
+}
+
+/* Small screens: tighter chrome so the play surfaces get the room. */
+
+@media (max-width: 600px) {
+  #root {
+    padding: 16px 12px 48px;
+  }
+
+  .app-name {
+    font-size: 1.45rem;
+  }
+
+  .card {
+    padding: 14px;
+  }
+
+  .stat-tile {
+    min-width: 80px;
+    padding: 8px 12px;
+  }
+
+  .stat-value {
+    font-size: 1.25rem;
+  }
+
+  .cat-bar-row {
+    grid-template-columns: 96px 1fr 40px;
+    gap: 8px;
+  }
+
+  .cat-bar-label {
+    font-size: 0.8rem;
+  }
+
+  .session-game {
+    min-width: 0;
+  }
+
+  .shell-card {
+    padding: 18px;
+  }
+
+  .shell-stage {
+    padding: 14px;
+    min-height: 360px;
+  }
+
+  .shell-title {
+    font-size: 1.2rem;
+  }
+
+  .hud-item {
+    min-width: 62px;
+    padding: 5px 10px;
+  }
+
+  .hud-value {
+    font-size: 1rem;
+  }
+
+  .countdown {
+    min-height: 240px;
+  }
+
+  .result-score {
+    font-size: 2.6rem;
+  }
+
+  .name-input {
+    width: 130px;
+  }
+
+  .sort-item {
+    width: 92px;
+    height: 92px;
+    font-size: 3.2rem;
+  }
+
+  .sort-bucket {
+    min-width: 0;
+    flex: 1 1 0;
+    padding: 12px 8px;
+  }
+
+  .rw-tile {
+    width: 60px;
+    height: 60px;
+  }
+
+  .rw-tile-sm {
+    width: 52px;
+    height: 52px;
+  }
+
+  .rw-sequence,
+  .rw-options {
+    gap: 6px;
+  }
+
+  .spin-pair {
+    gap: 14px;
+  }
+
+  .spin-grid {
+    grid-template-columns: repeat(5, 22px);
+    grid-template-rows: repeat(5, 22px);
+  }
+
+  .track-card {
+    width: 110px;
+    height: 110px;
+  }
 }
